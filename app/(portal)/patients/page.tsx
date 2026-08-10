@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 export default async function PatientsPage() {
   const supabase = await createClient();
@@ -59,8 +60,13 @@ export default async function PatientsPage() {
                   key={p.id}
                   className="border-b border-[#E2E8F0] last:border-0 hover:bg-[#F7FAFC]"
                 >
-                  <td className="px-4 py-3 text-sm font-medium text-[#0F172A]">
-                    {p.name}
+                  <td className="px-4 py-3 text-sm font-medium">
+                    <Link
+                      href={`/patients/${p.id}`}
+                      className="text-[#0B5AA8] hover:underline"
+                    >
+                      {p.name}
+                    </Link>
                   </td>
                   <td className="px-4 py-3 text-sm text-[#475569]">{p.phone}</td>
                   <td className="px-4 py-3 text-sm text-[#475569]">

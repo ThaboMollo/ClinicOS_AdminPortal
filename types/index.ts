@@ -27,6 +27,8 @@ export interface Profile {
   created_at: string;
 }
 
+export type IdType = "rsa_id" | "passport" | "asylum";
+
 export interface Patient {
   id: string;
   clinic_id: string;
@@ -35,6 +37,17 @@ export interface Patient {
   email: string | null;
   dob: string | null;
   created_at: string;
+  // Identity (Patient File)
+  nationality: string | null;
+  id_type: IdType | null;
+  id_number: string | null;
+  // Clinical summary (Patient File)
+  allergies: string | null;
+  chronic_conditions: string | null;
+  current_medications: string | null;
+  blood_type: string | null;
+  clinical_notes: string | null;
+  record_updated_at: string | null;
 }
 
 export interface Appointment {
@@ -100,4 +113,74 @@ export interface IntakeQuestionTemplate {
 
 export interface AppointmentWithPatient extends Appointment {
   patients: Pick<Patient, "id" | "name" | "phone">;
+}
+
+// ── Patient File ──────────────────────────────────────────
+
+export interface VisitFeedback {
+  id: string;
+  appointment_id: string;
+  clinic_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+}
+
+export interface VisitNote {
+  id: string;
+  clinic_id: string;
+  appointment_id: string;
+  patient_id: string;
+  author_id: string | null;
+  subjective: string | null;
+  objective: string | null;
+  assessment: string | null;
+  plan: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type DocType =
+  | "historical_file"
+  | "referral"
+  | "lab_result"
+  | "id_document"
+  | "other";
+
+export interface PatientDocument {
+  id: string;
+  clinic_id: string;
+  patient_id: string;
+  storage_path: string;
+  file_name: string;
+  mime_type: string | null;
+  doc_type: DocType | null;
+  source: "digitised" | "uploaded";
+  original_date: string | null;
+  uploaded_by: string | null;
+  ocr_text: string | null;
+  created_at: string;
+}
+
+export type ConsentType = "records_storage" | "data_processing";
+export type ConsentMethod = "patient_app" | "reception_verbal" | "signed_form";
+
+export interface PatientConsent {
+  id: string;
+  clinic_id: string;
+  patient_id: string;
+  consent_type: ConsentType;
+  granted: boolean;
+  method: ConsentMethod | null;
+  captured_by: string | null;
+  granted_at: string;
+  revoked_at: string | null;
+}
+
+/** One visit on the timeline, with its per-visit children joined in. */
+export interface TimelineVisit extends Appointment {
+  intake_responses: IntakeResponse[];
+  appointment_events: AppointmentEvent[];
+  visit_feedback: VisitFeedback | null;
+  visit_note: VisitNote | null;
 }
